@@ -1,0 +1,54 @@
+# =============================================================================
+# ORBIT2 — "hyperlocal" conda environment
+# -----------------------------------------------------------------------------
+# It bundles BOTH the Python packages and the geospatial binaries the pipeline
+# shells out to (cdo, gdalwarp, eccodes — the C library cfgrib wraps).
+#
+# Create / update:
+#   conda env create -f environment.yml          # first time
+#   conda env update -f environment.yml --prune  # update an existing env
+#   conda activate hyperlocal
+#
+# NOTE on GPU: on Linux + NVIDIA, `pip install torch` (below) pulls a CUDA
+# build by default. For a specific CUDA version, install torch separately, e.g.
+#   pip install torch --index-url https://download.pytorch.org/whl/cu121
+# Training requires a CUDA-capable GPU (main.py raises if CUDA is unavailable).
+#
+# NOTE: MET (point_stat / stat_analysis / madis2nc) is NOT installed here — see
+# README "Requirements". It can be added via conda-forge `met` or installed
+# separately from https://dtcenter.org/community-code/model-evaluation-tools-met
+# =============================================================================
+name: hyperlocal
+
+channels:
+  - conda-forge
+
+dependencies:
+  - python=3.10
+
+  # --- Scientific core ---
+  - numpy<2.0
+  - matplotlib-base>=3.6
+  - tqdm>=4.64
+
+  # --- Geospatial / NWP data stack ---
+  - xarray>=2023.1
+  - dask>=2023.1          # required by chunks={...} and xr.open_zarr
+  - zarr>=2.13,<3
+  - netcdf4>=1.6          # required by ds.to_netcdf(format='NETCDF4')
+  - cftime>=1.6
+  - cfgrib>=0.9.10        # GRIB2 reader (engine='cfgrib')
+  - eccodes>=2.30         # C library backing cfgrib
+  - cartopy>=0.21         # inference plotting
+
+  # --- Command-line tools the shell pipeline shells out to ---
+  - cdo>=2.0              # crop / select / remap / time-stamp (inference, validation)
+  - gdal>=3.5             # provides `gdalwarp` (reproject to EPSG:4326)
+  - wget                  # download GEFS / MADIS archives
+
+  # --- Deep learning (pip; CUDA wheel by default on Linux+NVIDIA) ---
+  - pip>=23
+  - pip:
+      - torch>=2.0
+      - accelerate>=0.20
+      - einops>=0.6

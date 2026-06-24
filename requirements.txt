@@ -1,0 +1,43 @@
+# =============================================================================
+# ORBIT2 — Python (pip) requirements
+# -----------------------------------------------------------------------------
+# Use this when installing into an existing venv/conda env. For a full,
+# from-scratch reconstruction of the `hyperlocal` environment (including the
+# geospatial *binaries* below), prefer:  conda env create -f environment.yml
+#
+#   pip install -r requirements.txt
+#
+# GPU note: on Linux + NVIDIA, `pip install torch` pulls a CUDA build by
+# default. For a specific CUDA version install torch first, e.g.:
+#   pip install torch --index-url https://download.pytorch.org/whl/cu121
+# Training requires a CUDA-capable GPU (main.py raises if CUDA is unavailable).
+# =============================================================================
+
+# --- Deep learning ---
+torch>=2.0
+accelerate>=0.20
+einops>=0.6
+
+# --- Scientific core ---
+numpy<2.0
+matplotlib>=3.6
+tqdm>=4.64
+
+# --- Geospatial / NWP data stack ---
+xarray>=2023.1
+dask>=2023.1            # required by chunks={...} and xr.open_zarr
+zarr>=2.13,<3
+netCDF4>=1.6            # required by ds.to_netcdf(format='NETCDF4')
+cftime>=1.6
+cfgrib>=0.9.10          # GRIB2 reader (engine='cfgrib'); needs the ecCodes C lib
+cartopy>=0.21           # inference plotting
+
+# -----------------------------------------------------------------------------
+# NOT pip-installable — provide these via conda / your OS package manager / module:
+#   * ecCodes   — C library backing cfgrib   (conda-forge: eccodes)
+#   * CDO       — `cdo`                       (conda-forge: cdo)
+#   * GDAL      — provides `gdalwarp`         (conda-forge: gdal)
+#   * wget, ksh — shell pipeline
+#   * MET       — point_stat, stat_analysis, madis2nc
+#                 https://dtcenter.org/community-code/model-evaluation-tools-met
+# -----------------------------------------------------------------------------
